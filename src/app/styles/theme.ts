@@ -134,18 +134,39 @@ const theme = createTheme({
       },
     },
     MuiCheckbox: {
-  styleOverrides: {
-    root: {
-      color: "#be95be", // default unchecked box outline color
-      "&.Mui-checked": {
-        color: "#aaefda", // checked box color
-      },
-      "&:hover": {
-        backgroundColor: "rgba(190, 149, 190, 0.08)", // subtle hover background
+      styleOverrides: {
+        root: {
+          color: "#be95be", // default unchecked box outline color
+          "&.Mui-checked": {
+            color: "#aaefda", // checked box color
+          },
+          "&:hover": {
+            backgroundColor: "rgba(190, 149, 190, 0.08)", // subtle hover background
+          },
+        },
       },
     },
-  },
-},
+    MuiDateCalendar: {
+      styleOverrides: {
+        root: {
+          backgroundColor: "#aaefda",
+        },
+      },
+    },
+    MuiPickersDay: {
+      styleOverrides: {
+        root: {
+          "&.Mui-selected": {
+            backgroundColor: "#be95be",
+            color: "#000",
+            "&:hover": { backgroundColor: "#be95be" },
+          },
+          "&:hover": {
+            backgroundColor: "#be95be",
+          },
+        },
+      },
+    },
   },
 });
 

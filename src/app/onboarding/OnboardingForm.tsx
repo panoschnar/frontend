@@ -131,7 +131,7 @@ export default function OnboardingForm({ user }: Props) {
         </Box>
       )}
 
-      {activeStep === 2 && (
+      {/* {activeStep === 2 && (
         <Box display="flex" flexDirection="column" gap={2}>
           <TextField
             select
@@ -161,7 +161,7 @@ export default function OnboardingForm({ user }: Props) {
             ))}
           </TextField>
         </Box>
-      )}
+      )} */}
 
       {/* Navigation Buttons */}
       <Box display="flex" justifyContent="space-between" mt={3}>

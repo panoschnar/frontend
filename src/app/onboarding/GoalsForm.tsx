@@ -2,7 +2,8 @@
 
 import { Box, TextField, MenuItem } from "@mui/material";
 import { useOnboarding } from "../context/OnboardingContext";
-import { goalTypes } from "../utils/mockData";
+import { goalTypes } from "../utils/constants";
+import { IGoals } from "../utils/interfaces";
 
 export default function GoalsForm() {
   const { goals, setGoals } = useOnboarding();
@@ -12,11 +13,10 @@ export default function GoalsForm() {
       <TextField
         label="Target Weight (kg)"
         type="number"
-        value={goals.targetWeight}
-        onChange={(e) => setGoals({ ...goals, targetWeight: e.target.value })}
+        value={goals.targetWeight ?? null}
+        onChange={(e) => setGoals({ ...goals, targetWeight:  Number(e.target.value)  })}
         fullWidth
         required
-        
       />
       <TextField
         label="Goal Type"
@@ -34,10 +34,11 @@ export default function GoalsForm() {
       <TextField
         label="Weekly Change (kg/week)"
         type="number"
-        value={goals.weeklyChange}
-        onChange={(e) => setGoals({ ...goals, weeklyChange: e.target.value })}
+        value={goals.weeklyChange ?? null}
+        onChange={(e) => setGoals({ ...goals, weeklyChange: e.target.value ? Number(e.target.value) : null })}
         fullWidth
       />
     </Box>
+    
   );
 }

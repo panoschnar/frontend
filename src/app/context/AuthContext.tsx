@@ -1,88 +1,41 @@
-"use client";
+// "use client";
+// import { createContext, useContext, useEffect, useState } from "react";
+// import { useAuthQueries } from "../hooks/useAuth";
+// import { retrieveObject } from "../utils/localStorage";
 
-import React, { createContext, useContext, useState } from "react";
-import { useRouter } from "next/navigation";
+// const AuthContext = createContext<any>(null);
 
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-  passwordHash?: string;
-  role: "USER" | "ADMIN";
-  createdAt?: Date;
-  updatedAt?: Date;
-  metrics?: any[];
-  preferences?: any;
-  goals?: any[];
-  dietPlans?: any[];
-  completedOnboarding?: boolean;
-}
+// export function AuthProvider({ children }: { children: React.ReactNode }) {
+//   const [user, setUser] = useState<any>(null);
+//   const { loginMutation, registerMutation, logout } = useAuthQueries();
 
-interface AuthContextType {
-  user: User | null;
-  login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, name?: string) => Promise<void>;
-  logout: () => void;
-  loading: boolean;
-}
+//   // restore user from localStorage
+//   useEffect(() => {
+//     const stored = retrieveObject("user");
+//     if (stored) setUser(stored);
+//   }, []);
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+//   // sync when login/register success
+//   useEffect(() => {
+//     if (loginMutation.isSuccess) setUser(loginMutation.data);
+//     if (registerMutation.isSuccess) setUser(registerMutation.data);
+//   }, [loginMutation.isSuccess, registerMutation.isSuccess]);
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(false);
-  const router = useRouter();
+//   return (
+//     <AuthContext.Provider
+//       value={{
+//         user,
+//         isLoading: loginMutation.isPending || registerMutation.isPending,
+//         login: (email: string, password: string) =>
+//           loginMutation.mutateAsync({ email, password }),
+//         register: (email: string, password: string, name: string) =>
+//           registerMutation.mutateAsync({ email, password, name }),
+//         logout,
+//       }}
+//     >
+//       {children}
+//     </AuthContext.Provider>
+//   );
+// }
 
-  const login = async (email: string, password: string) => {
-    setLoading(true);
-    // TODO: replace with real API call
-    const fakeUser: User = {
-      id: "1",
-      name: "Panos Chnarakis",
-      email,
-      role: "ADMIN",
-      completedOnboarding: true,
-      metrics: [],
-      goals: [],
-    };
-    // setUser(fakeUser);
-    setUser(null);
-    setLoading(false);
-    // router.push(fakeUser.completedOnboarding ? "/dashboard" : "/onboarding");
-  };
-console.log(user)
-  const register = async (email: string, password: string, name?: string) => {
-    setLoading(true);
-    const fakeUser: User = {
-      id: "2",
-      name: name || "New User",
-      email,
-      role: "USER",
-      completedOnboarding: false,
-      metrics: [],
-      goals: [],
-    };
-    setUser(fakeUser);
-    setLoading(false);
-    router.push("/onboarding");
-  };
-
-  const logout = () => {
-    setUser(null);
-    router.push("/");
-  };
-
-  return (
-    <AuthContext.Provider value={{ user, login, register, logout, loading }}>
-      {children}
-    </AuthContext.Provider>
-  );
-};
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) throw new Error("useAuth must be used within an AuthProvider");
-  return context;
-};
+// export const useAuth = () => useContext(AuthContext);

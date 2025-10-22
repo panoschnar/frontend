@@ -8,14 +8,14 @@ import {
   FormControlLabel,
   Checkbox,
   Chip,
+  Button,
 } from "@mui/material";
 import { useOnboarding } from "../context/OnboardingContext";
 import { useState } from "react";
-import { workoutTypes } from "../utils/mockData";
+import { dietTypes, workoutTypes } from "../utils/constants";
 
 export default function PreferencesForm() {
   const { preferences, setPreferences } = useOnboarding();
-
   const [allergyInput, setAllergyInput] = useState("");
   const [dislikeInput, setDislikeInput] = useState("");
 
@@ -65,69 +65,74 @@ export default function PreferencesForm() {
       <TextField
         label="Diet Type"
         select
-        value={preferences.dietType}
+        value={preferences.dietType ?? ""}
         onChange={(e) =>
           setPreferences({ ...preferences, dietType: e.target.value })
         }
         fullWidth
       >
-        <MenuItem value="omnivore">Omnivore</MenuItem>
-        <MenuItem value="vegetarian">Vegetarian</MenuItem>
-        <MenuItem value="vegan">Vegan</MenuItem>
-        <MenuItem value="pescatarian">Pescatarian</MenuItem>
+        {dietTypes.map((type) => (
+          <MenuItem id={type.value} value={type.value}>
+            {type.label}
+          </MenuItem>
+        ))}
       </TextField>
-      {/* Allergies */}{" "}
+      {/* Allergies */}
       <Box>
-        {" "}
         <TextField
           label="Add Allergy"
           value={allergyInput}
           onChange={(e) => setAllergyInput(e.target.value)}
-          onKeyDown={(e) =>
-            e.key === "Enter" && handleAddChip("allergies", allergyInput)
-          }
+          onKeyDown={(e) => e.key === "Enter" && handleAddChip("allergies", allergyInput)}
           fullWidth
-        />{" "}
+        />
+        {/* <Button
+          sx={{ mt: 1 }}
+          onClick={() => handleAddChip("allergies", allergyInput)}
+          disabled={!allergyInput.trim()}
+        >
+          Add
+        </Button> */}
         <Box sx={{ mt: 1, display: "flex", flexWrap: "wrap", gap: 1 }}>
-          {" "}
-          {preferences.allergies?.map((item, idx) => (
+          {preferences.allergies?.map((item) => (
             <Chip
-              key={idx}
+              key={item}
               label={item}
               onDelete={() => handleDeleteChip("allergies", item)}
-              sx={{
-                backgroundColor: "#aaefda",
-              }}
+              sx={{ backgroundColor: "#aaefda" }}
             />
-          ))}{" "}
-        </Box>{" "}
-      </Box>{" "}
-      {/* Dislikes */}{" "}
+          ))}
+        </Box>
+      </Box>
+
+     {/* Dislikes */}
       <Box>
-        {" "}
         <TextField
           label="Add Dislike"
           value={dislikeInput}
           onChange={(e) => setDislikeInput(e.target.value)}
-          onKeyDown={(e) =>
-            e.key === "Enter" && handleAddChip("dislikes", dislikeInput)
-          }
+          onKeyDown={(e) => e.key === "Enter" && handleAddChip("dislikes", dislikeInput)}
           fullWidth
-        />{" "}
+        />
+        {/* <Button
+          sx={{ mt: 1 }}
+          onClick={() => handleAddChip("dislikes", dislikeInput)}
+          disabled={!dislikeInput.trim()}
+        >
+          Add
+        </Button> */}
         <Box sx={{ mt: 1, display: "flex", flexWrap: "wrap", gap: 1 }}>
-          {" "}
-          {preferences.dislikes?.map((item, idx) => (
+          {preferences.dislikes?.map((item) => (
             <Chip
-              sx={{
-                backgroundColor: "#aaefda",
-              }}
-              key={idx}
+              key={item}
               label={item}
               onDelete={() => handleDeleteChip("dislikes", item)}
+              sx={{ backgroundColor: "#aaefda" }}
             />
-          ))}{" "}
-        </Box>{" "}
+          ))}
+        </Box>
       </Box>
+
       {/* Workout Styles */}
       <FormGroup>
         <Box
@@ -138,15 +143,15 @@ export default function PreferencesForm() {
         >
           {workoutTypes.map((type) => (
             <FormControlLabel
-              key={type}
+              key={type.value}
               control={
                 <Checkbox
-                  checked={preferences.workoutStyle.includes(type)}
+                  checked={preferences.workoutStyle?.includes(type.value) ?? false}
                   onChange={handleWorkoutChange}
-                  name={type}
+                  name={type.value}
                 />
               }
-              label={type}
+              label={type.label}
             />
           ))}
         </Box>

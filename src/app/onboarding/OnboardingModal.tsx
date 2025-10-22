@@ -10,6 +10,12 @@ import {
   StepLabel,
   Button,
   Typography,
+  Fade,
+  Snackbar,
+  SlideProps,
+  Slide,
+  Alert,
+  CircularProgress,
 } from "@mui/material";
 
 import MetricsForm from "./MetricsForm";
@@ -19,30 +25,74 @@ import {
   OnboardingProvider,
   useOnboarding,
 } from "../context/OnboardingContext";
+import { IUser } from "../utils/interfaces";
+import { useUserDetails } from "../hooks/useUserDetails";
+import { useRouter } from "next/navigation";
+import MySnackBar from "../components/MySnackBar";
+import { getFriendlyErrorMessage } from "../utils/errorHandler";
 
 interface OnboardingModalProps {
   open: boolean;
   onClose: () => void;
+  initialStep?: number;
+  userData: IUser;
 }
-
-function OnboardingModalContent({ onClose }: { onClose: () => void }) {
-  const steps = ["Metrics", "Preferences", "Goals"];
-  const [activeStep, setActiveStep] = useState(0);
-  const { metrics, preferences, goals, reset } = useOnboarding();
-
+function SlideTransition(props: SlideProps) {
+  return <Slide {...props} direction="up" />;
+}
+function OnboardingModalContent({
+  onClose,
+  initialStep = 0,
+  userData,
+  updateUser,
+}: {
+  onClose: () => void;
+  initialStep?: number;
+  userData: IUser;
+  updateUser: ReturnType<typeof useUserDetails>["updateUser"];
+}) {
+  const steps = ["metrics", "preferences", "goals"];
+  const [activeStep, setActiveStep] = useState(initialStep);
+  const { reset, metrics, preferences, goals, constantMetrics } =
+    useOnboarding();
+  const router = useRouter();
   const handleNext = () => setActiveStep((prev) => prev + 1);
   const handleBack = () => setActiveStep((prev) => prev - 1);
 
-  const handleFinish = () => {
-    const payload = { metrics, preferences, goals };
+  const handleFinish = async () => {
+    try {
+      updateUser.mutate(
+        {
+          metrics: [metrics],
+          preferences,
+          goals,
+          gender: constantMetrics.gender,
+          height: constantMetrics.height,
+          birthDate: constantMetrics.birthDate,
+        },
+        {
+          onSuccess: () => {
+            console.log("✅ User updated successfully!");
 
-    // TODO: submit payload to backend
-    console.log("Submitting onboarding data:", payload);
-
-    reset();
-    onClose();
+            setTimeout(() => {
+              reset();
+              onClose();
+              router.push("./dashboard");
+            }, 2000); // 2s is enough
+          },
+          onError: (err) => {
+            console.error("❌ Failed to update user:", err);
+          },
+        }
+      );
+    } catch (err) {
+      console.error("Error preparing update payload:", err);
+    }
   };
 
+  if (!userData || !userData == undefined) {
+    return "Error on fetching User data!";
+  }
   return (
     <Box
       sx={{
@@ -61,6 +111,25 @@ function OnboardingModalContent({ onClose }: { onClose: () => void }) {
         color: "#eee",
       }}
     >
+      {updateUser.isPending && (
+        <Box
+          sx={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: "100%",
+            height: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: "rgba(0,0,0,0.5)",
+            zIndex: 10,
+            borderRadius: 3,
+          }}
+        >
+          <CircularProgress color="inherit" />
+        </Box>
+      )}
       <Typography variant="h6" gutterBottom align="center">
         Onboarding
       </Typography>
@@ -74,9 +143,15 @@ function OnboardingModalContent({ onClose }: { onClose: () => void }) {
       </Stepper>
 
       <Box sx={{ mb: 2 }}>
-        {activeStep === 0 && <MetricsForm />}
-        {activeStep === 1 && <PreferencesForm />}
-        {activeStep === 2 && <GoalsForm />}
+        <Fade in={activeStep === 0}>
+          <div>{activeStep === 0 && <MetricsForm />}</div>
+        </Fade>
+        <Fade in={activeStep === 1}>
+          <div>{activeStep === 1 && <PreferencesForm />}</div>
+        </Fade>
+        <Fade in={activeStep === 2}>
+          <div>{activeStep === 2 && <GoalsForm />}</div>
+        </Fade>
       </Box>
 
       <Box sx={{ display: "flex", justifyContent: "space-between" }}>
@@ -128,20 +203,54 @@ function OnboardingModalContent({ onClose }: { onClose: () => void }) {
 export default function OnboardingModal({
   open,
   onClose,
+  initialStep,
+  userData,
 }: OnboardingModalProps) {
+  const { updateUser } = useUserDetails(userData.id);
+  // API error for snackbar
+  const apiErrorMessage = getFriendlyErrorMessage(
+    updateUser.error ? updateUser.error : ""
+  );
+
   return (
-    <Modal
-      open={open}
-      onClose={() => {}}
-      disableEscapeKeyDown
-      disableAutoFocus
-      closeAfterTransition
-      slots={{ backdrop: Backdrop }}
-      // slotProps={{ backdrop: { sx: { backgroundColor: "#261b266b" } } }}
-    >
-      <OnboardingProvider>
-        <OnboardingModalContent onClose={onClose} />
-      </OnboardingProvider>
-    </Modal>
+    <>
+      <Modal
+        open={open}
+        onClose={() => {}}
+        disableEscapeKeyDown
+        disableAutoFocus
+        closeAfterTransition
+        slots={{ backdrop: Backdrop }}
+      >
+        <OnboardingProvider userData={userData}>
+          <OnboardingModalContent
+            onClose={onClose}
+            initialStep={initialStep}
+            userData={userData}
+            updateUser={updateUser}
+          />
+        </OnboardingProvider>
+      </Modal>
+
+      {/* ❌ API error snackbar */}
+      <MySnackBar
+        open={!!apiErrorMessage}
+        onClose={() => {
+          updateUser.reset();
+        }}
+        message={apiErrorMessage}
+        type="error"
+      />
+
+      {/* ✅ Success snackbar */}
+      <MySnackBar
+        open={updateUser.isSuccess}
+        onClose={() => {
+          updateUser.reset();
+        }}
+        message={"User has been updated successfully!"}
+        type="success"
+      />
+    </>
   );
 }
