@@ -66,10 +66,14 @@ export default function WeeklyDietTable({
 
             <TableBody>
               {mealsOrder.map((mealName) => (
-                <TableRow key={mealName} sx={{"&:hover": {
-          backgroundColor: "#aaefda29", 
-          
-        }}}>
+                <TableRow
+                  key={mealName}
+                  sx={{
+                    "&:hover": {
+                      backgroundColor: "#aaefda29",
+                    },
+                  }}
+                >
                   <TableCell sx={{ fontWeight: "bold" }}>{mealName}</TableCell>
                   {diet.map((dayPlan) => {
                     const meal = dayPlan.meals.find((m) => m.name === mealName);
@@ -85,7 +89,7 @@ export default function WeeklyDietTable({
               ))}
 
               {/* Daily totals row */}
-              <TableRow sx={{ backgroundColor: "#f5f5f5"  }}>
+              <TableRow sx={{ backgroundColor: "#f5f5f5" }}>
                 <TableCell sx={{ fontWeight: "bold" }}>Totals</TableCell>
                 {dailyTotals.map((total) => (
                   <TableCell key={total.day} sx={{ fontWeight: "bold" }}>
